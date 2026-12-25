@@ -3,6 +3,7 @@ import { Github, Linkedin, Mail, FileText } from 'lucide-react';
 import { PROFILE, MEDIA } from '../data/profile';
 import { ArrowRightIcon } from './Icons';
 import { decodeElement, hideScrambleElement, hoverScrambleElement } from '../lib/scramble';
+import { TranslateWidget } from './TranslateWidget';
 
 interface HeaderChromeProps {
   entered: boolean;
@@ -185,21 +186,24 @@ export function HeaderChrome({ entered, onNavigate }: HeaderChromeProps) {
           )}
         </div>
 
-        {/* Right: EXPLORE -> */}
-        <button
-          type="button"
-          onClick={() => handleNavClick('offer')}
-          onMouseEnter={() => {
-            if (exploreRef.current) hoverScrambleElement(exploreRef.current);
-          }}
-          className="pointer-events-auto flex cursor-pointer items-center gap-1.5 pt-[20px] text-[#f2ede6] transition-colors hover:text-[#ff8a3d]"
-          style={{ fontSize: 'var(--small)', letterSpacing: '0.04em' }}
-        >
-          <span ref={exploreRef} className="hidden whitespace-nowrap lg:inline">
-            EXPLORE
-          </span>
-          <ArrowRightIcon />
-        </button>
+        {/* Right: Translate Widget + EXPLORE -> */}
+        <div className="pointer-events-auto flex items-center gap-4 pt-3.5">
+          <TranslateWidget />
+          <button
+            type="button"
+            onClick={() => handleNavClick('offer')}
+            onMouseEnter={() => {
+              if (exploreRef.current) hoverScrambleElement(exploreRef.current);
+            }}
+            className="hidden cursor-pointer items-center gap-1.5 text-[#f2ede6] transition-colors hover:text-[#ff8a3d] sm:flex"
+            style={{ fontSize: 'var(--small)', letterSpacing: '0.04em' }}
+          >
+            <span ref={exploreRef} className="hidden whitespace-nowrap lg:inline">
+              EXPLORE
+            </span>
+            <ArrowRightIcon />
+          </button>
+        </div>
       </header>
 
       {/* Bottom Floating Connect Pill */}

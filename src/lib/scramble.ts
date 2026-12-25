@@ -89,23 +89,60 @@ export function hideScrambleElement(el: HTMLElement) {
   });
 }
 
-export function showScrambleImmediate(el: HTMLElement) {
-  clearElementTimers(el);
-  const chars = splitScrambleElement(el, false);
+export function flattenScrambleElement(el: HTMLElement) {
+  if (el.dataset.splitDone !== '1') return;
+  const chars = Array.from(el.querySelectorAll<HTMLElement>('.sc-c'));
   chars.forEach((c) => {
     c.textContent = c.dataset.o ?? c.textContent;
     c.style.opacity = '1';
   });
+
+  // Replace word/char wrappers with clean text nodes while keeping inline SVGs, <br>, and nested element structure
+  const unwrap = (node: Node) => {
+    Array.from(node.childNodes).forEach((child) => {
+      if (child.nodeType === Node.ELEMENT_NODE) {
+        const elChild = child as HTMLElement;
+        if (elChild.classList.contains('sc-w') || elChild.classList.contains('sc-c')) {
+          const text = elChild.textContent ?? '';
+          node.replaceChild(document.createTextNode(text), elChild);
+        } else if (elChild.tagName.toLowerCase() !== 'svg' && elChild.tagName.toLowerCase() !== 'br') {
+          unwrap(elChild);
+        }
+      }
+    });
+    node.normalize();
+  };
+
+  unwrap(el);
+  delete el.dataset.splitDone;
+}
+
+export function showScrambleImmediate(el: HTMLElement) {
+  clearElementTimers(el);
+  if (el.dataset.splitDone === '1') {
+    flattenScrambleElement(el);
+    return;
+  }
+  el.style.opacity = '1';
 }
 
 /**
  * Decodes an element's characters sequentially: each character appears,
  * flickers randomly between "0" and "1" for revealDelayMs, then resolves.
+ * Once all characters settle, restores continuous text nodes for smooth
+ * real-time translation.
  */
 export function decodeElement(
   el: HTMLElement,
   options: { staggerMs?: number; revealDelayMs?: number; tickMs?: number } = {}
 ) {
+  if (
+    document.documentElement.classList.contains('translated-ltr') ||
+    document.documentElement.classList.contains('translated-rtl')
+  ) {
+    showScrambleImmediate(el);
+    return;
+  }
   const chars = splitScrambleElement(el, true);
   clearElementTimers(el);
 
@@ -146,15 +183,28 @@ export function decodeElement(
     timers.push(tStart);
   });
 
+  // After all characters finish resolving, merge back into real text nodes for Google Translate
+  const totalMs = Math.max(0, chars.length - 1) * staggerMs + revealDelayMs + 60;
+  const tFlatten = window.setTimeout(() => {
+    flattenScrambleElement(el);
+  }, totalMs);
+  timers.push(tFlatten);
+
   activeTimers.set(el, timers);
 }
 
 /**
  * Hover re-decode: keeps characters visible and flickers each character sequentially
- * through 0/1 with 20ms stagger.
+ * through 0/1 with 20ms stagger, then restores continuous text nodes.
  */
 export function hoverScrambleElement(el: HTMLElement) {
   if (prefersReducedMotion()) return;
+  if (
+    document.documentElement.classList.contains('translated-ltr') ||
+    document.documentElement.classList.contains('translated-rtl')
+  ) {
+    return;
+  }
   const chars = splitScrambleElement(el, false);
   clearElementTimers(el);
   const timers: number[] = [];
@@ -178,6 +228,12 @@ export function hoverScrambleElement(el: HTMLElement) {
     }, base + 195);
     timers.push(t1, t2, t3, tEnd);
   });
+
+  const totalMs = Math.max(0, chars.length - 1) * 20 + 240;
+  const tFlatten = window.setTimeout(() => {
+    flattenScrambleElement(el);
+  }, totalMs);
+  timers.push(tFlatten);
 
   activeTimers.set(el, timers);
 }
