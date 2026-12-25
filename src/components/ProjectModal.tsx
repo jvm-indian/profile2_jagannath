@@ -27,14 +27,16 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-[rgba(10,8,7,0.86)] p-4 sm:p-6"
+      data-lenis-prevent
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-[rgba(10,8,7,0.88)] p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[88vh] w-full max-w-[820px] overflow-y-auto rounded-[12px] border border-[rgba(242,237,230,0.22)] bg-[#101010] p-6 text-[#f2ede6] shadow-[0_32px_80px_rgba(0,0,0,0.85)] sm:p-10"
+        data-lenis-prevent
+        className="relative max-h-[88vh] w-full max-w-[820px] overflow-y-auto overscroll-contain rounded-[12px] border border-[rgba(242,237,230,0.22)] bg-[#101010] p-6 text-[#f2ede6] shadow-[0_32px_80px_rgba(0,0,0,0.85)] sm:p-10"
         style={{ textTransform: 'none' }}
         onClick={(e) => e.stopPropagation()}
       >
