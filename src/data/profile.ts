@@ -94,6 +94,12 @@ export interface ProjectSector {
   score: number;
 }
 
+export interface AgentNode {
+  name: string;
+  role: string;
+  file: string;
+}
+
 export interface Project {
   id: string;
   code: string;
@@ -108,7 +114,9 @@ export interface Project {
   headlineMetric: string;
   description: string;
   highlights: string[];
+  architectureTitle?: string;
   architecture?: string[];
+  agents?: AgentNode[];
   subDeployments?: SubDeployment[];
   sectors?: ProjectSector[];
   posterBg: {
@@ -244,17 +252,71 @@ export const PROJECTS: Project[] = [
     id: 'logistiq',
     code: 'PRJ-04',
     title: 'LogistiQ',
-    subtitle: 'Multi-Agent Logistics Optimization',
+    subtitle: 'Event-Driven Multi-Agent Supply Chain System',
     role: 'Team Lead',
     year: '2025–2026',
-    category: 'Agentic AI · Deep Learning',
-    techStack: ['Python', 'CNNs', 'Multi-Agent Systems', 'Temperature & IR Sensors'],
-    headlineMetric: '4 Autonomous Agents',
+    category: 'Agentic AI · Redis · Python',
+    githubUrl: 'https://github.com/jvm-indian/logistics',
+    techStack: [
+      'Python',
+      'Redis Pub/Sub',
+      'Constrained JSON Agents',
+      'CNNs',
+      'Temperature & IR Sensors',
+      'Web Dashboard API',
+      'Telegram Notifier',
+    ],
+    headlineMetric: '6 AI Agents · Redis Pub/Sub',
     description:
-      'A multi-agent logistics optimization system orchestrating delivery routing and warehouse conditions directly from deep-learning analysis of physical sensor streams.',
+      'An autonomous, event-driven multi-agent supply chain monitoring and decision system built in Python. Instead of relying on a single monolithic script, it distributes disruption detection, compliance auditing, routing, conflict resolution, and executive synthesis across six specialized AI agents communicating asynchronously over Redis.',
     highlights: [
-      'Designed 4 autonomous agents to automate delivery route optimization and warehouse inventory management.',
-      'Trained CNN models on temperature, infrared (IR), and physical sensor data to trigger real-time agent decisions.',
+      'Single-command launcher (run_all.py) orchestrates telemetry simulation, all six specialized agents, and the dashboard API server together.',
+      'Live telemetry simulator (data_generator.py) streams shipment status and IoT sensor events, paired with a pre-built crisis replay payload (crisis_scenario.json) for deterministic demos.',
+      'Asynchronous Redis message bus decouples ingestion from concurrent specialist agents returning strict, structured JSON outputs rather than free-form text.',
+      'Example crisis flow: when a cold-chain truck hits a highway blockage and temperature spikes, Scout flags the anomaly, Sentinel diagnoses cooling fault vs. idling, Audit checks perishable SLAs, Router proposes alternate hubs, Arbiter resolves rule conflicts, and Commander emits one final action plan.',
+      'Live web dashboard (dashboard/index.html) served via api/server.py visualizes real-time alerts and synthesized decisions, alongside telegram_notifier.py for critical operator alerts outside the browser.',
+      'Includes standalone verification checks (test_redis.py, test_commander.py) and an explicit dashboard schema contract (dashboard_integration.json).',
+    ],
+    agents: [
+      {
+        name: 'Scout',
+        role: 'Ingests raw telemetry and classifies anomalies (thermal spikes, delays, route deviations).',
+        file: 'agents/scout.py',
+      },
+      {
+        name: 'Sentinel',
+        role: 'Monitors anomaly alerts and diagnoses probable causal root causes across IoT/ops failures.',
+        file: 'agents/sentinel.py',
+      },
+      {
+        name: 'Audit',
+        role: 'Checks inventory logs, SLA commitments, and compliance trails for disruption discrepancies.',
+        file: 'agents/audit.py',
+      },
+      {
+        name: 'Router',
+        role: 'Calculates alternate delivery paths and disruption-aware rerouting around affected hubs.',
+        file: 'agents/router.py',
+      },
+      {
+        name: 'Arbiter',
+        role: 'Resolves conflicting agent proposals and enforces cost, cold-chain, and compliance rules.',
+        file: 'agents/arbiter.py',
+      },
+      {
+        name: 'Commander',
+        role: 'Synthesizes resolved outputs into one operator-ready JSON decision payload and alert stream.',
+        file: 'agents/commander.py',
+      },
+    ],
+    architectureTitle: 'Event-Driven Execution Pipeline',
+    architecture: [
+      'Startup: run_all.py loads config and launches simulator, agents, and api/server.py',
+      'Event ingest: live synthetic telemetry or deterministic crisis_scenario.json replay',
+      'Redis pub/sub dispatch: concurrent processing across Scout, Sentinel, Audit & Router',
+      'Arbiter gate: programmatically resolves trade-offs against cost, cold-chain & SLA rules',
+      'Commander synthesis: outputs structured decision payload matching dashboard_integration.json',
+      'Delivery: real-time dashboard visualization + Telegram alert notifications (telegram_notifier.py)',
     ],
     posterBg: {
       base: '#0c1014',

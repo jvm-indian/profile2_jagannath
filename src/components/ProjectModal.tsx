@@ -148,14 +148,46 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           </div>
         )}
 
-        {/* Optional: CivicPulse anti-spam / deduplication pipeline */}
+        {/* Optional: Multi-Agent Architecture Breakdown (LogistiQ) */}
+        {project.agents && project.agents.length > 0 && (
+          <div className="mt-8 border-t border-[rgba(242,237,230,0.16)] pt-6">
+            <h3
+              className="mb-4 uppercase text-[rgba(242,237,230,0.62)]"
+              style={{ fontSize: 'var(--small)', letterSpacing: '0.08em' }}
+            >
+              Specialized AI Agents
+            </h3>
+            <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              {project.agents.map((agent) => (
+                <div
+                  key={agent.name}
+                  className="border-b border-[rgba(242,237,230,0.14)] pb-3"
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-sm font-semibold text-[#ff8a3d]">
+                      {agent.name}
+                    </span>
+                    <span className="text-[11px] text-[rgba(242,237,230,0.5)]">
+                      {agent.file}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[rgba(242,237,230,0.8)]">
+                    {agent.role}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Optional: Pipeline / Architecture notes */}
         {project.architecture && project.architecture.length > 0 && (
           <div className="mt-8 border-t border-[rgba(242,237,230,0.16)] pt-6">
             <h3
               className="mb-4 uppercase text-[rgba(242,237,230,0.62)]"
               style={{ fontSize: 'var(--small)', letterSpacing: '0.08em' }}
             >
-              Server-Side Cooldown &amp; Deduplication Pipeline
+              {project.architectureTitle ?? 'Server-Side Cooldown & Deduplication Pipeline'}
             </h3>
             <ul className="space-y-2 text-sm text-[rgba(242,237,230,0.8)]">
               {project.architecture.map((rule, i) => (
